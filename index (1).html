@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SLP Clinical Hub — Externship Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F4F6F9',
+            surface: '#FFFFFF',
+            ink: '#0F172A',
+            muted: '#64748B',
+            line: '#E5E7EB',
+            teal: {
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+            }
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03)',
+            elevated: '0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #F4F6F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .tap-btn {
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      user-select: none;
+    }
+    .tap-btn:active { transform: scale(0.97); }
+    /* Smooth circular custom checkboxes */
+    .circle-chk {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 9999px;
+      border: 1.75px solid #CBD5E1;
+      background: #FFFFFF;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      flex-shrink: 0;
+    }
+    .circle-chk:checked {
+      background-color: #0D9488;
+      border-color: #0D9488;
+    }
+    .circle-chk:checked::before {
+      content: "";
+      width: 0.55rem;
+      height: 0.32rem;
+      border-left: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+      transform: rotate(-45deg) translate(0.5px, -0.5px);
+    }
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    /* View fade transition */
+    .view-enter { animation: fadeSlide 0.18s ease-out; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased text-ink flex flex-col md:flex-row">
+
+  <!-- ===================================================================== -->
+  <!-- DESKTOP / iPAD LANDSCAPE SLIM LEFT SIDEBAR                            -->
+  <!-- ===================================================================== -->
+  <aside class="hidden md:flex md:flex-col md:w-60 lg:w-64 shrink-0 bg-white border-r border-line sticky top-0 h-screen z-30 select-none">
+    <!-- Brand -->
+    <div class="px-5 py-5 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold tracking-tight text-ink leading-tight truncate">SLP Clinical Hub</div>
+        <div class="text-[11px] font-medium text-muted truncate">Elementary Externship</div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 px-3 py-2 space-y-1" aria-label="Primary">
+      <button onclick="switchTab('weekly')" id="side-tab-weekly" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Weekly Schedule
+        </span>
+        <span id="side-badge-weekly" class="tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-muted">5d</span>
+      </button>
+
+      <button onclick="switchTab('caseload')" id="side-tab-caseload" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Caseload &amp; Evals
+        </span>
+        <span id="side-badge-caseload" class="tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-muted">0</span>
+      </button>
+
+      <button onclick="switchTab('session')" id="side-tab-session" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Live Session
+        </span>
+        <span id="side-badge-session" class="tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700">0</span>
+      </button>
+
+      <button onclick="switchTab('soap')" id="side-tab-soap" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          SOAP Notes
+        </span>
+        <span id="side-badge-soap" class="tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-muted">0</span>
+      </button>
+
+      <button onclick="switchTab('activities')" id="side-tab-activities" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Activity Bank
+        </span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Footer: Subtle FERPA Local-Only Badge -->
+    <div class="p-3 border-t border-line">
+      <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-line/80">
+        <span class="mt-0.5 w-5 h-5 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </span>
+        <div class="text-[11px] leading-snug text-muted">
+          <span class="font-semibold text-ink block">FERPA Local-Only</span>
+          Use initials or ID codes. Stored solely on this device.
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE COLUMN                                                 -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
+
+    <!-- MINIMALIST STICKY TOP BAR -->
+    <header class="sticky top-0 z-20 bg-canvas/85 backdrop-blur-md border-b border-line/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h1 id="topBarTitle" class="text-base sm:text-lg font-bold tracking-tight text-ink truncate">Weekly Schedule</h1>
+          <p id="topBarDate" class="text-[11px] sm:text-xs font-medium text-muted truncate"></p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Global Quick Search -->
+          <div class="hidden sm:flex items-center relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input type="text" id="globalSearchInput" oninput="handleGlobalSearch(this.value)" placeholder="Search initials, goals..."
+              class="w-48 lg:w-64 pl-9 pr-3 py-1.5 rounded-full bg-white border border-line text-xs text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/25 focus:border-teal-600 transition" />
+          </div>
+
+          <!-- Compact Data Dropdown Menu -->
+          <div class="relative" id="dataMenuWrapper">
+            <button onclick="toggleDataMenu(event)" class="tap-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-line hover:bg-slate-50 text-xs font-semibold text-ink shadow-card">
+              <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+              <span>Data</span>
+              <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="dataMenuDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-2xl border border-line shadow-elevated p-1.5 z-40">
+              <button onclick="exportBackupJSON(); closeDataMenu();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-ink hover:bg-slate-50 flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export JSON Backup
+              </button>
+              <label class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-ink hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Import JSON Backup
+                <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importBackupJSON(event); closeDataMenu();" />
+              </label>
+              <div class="my-1 border-t border-line"></div>
+              <button onclick="openResetModal(); closeDataMenu();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Reset / Demo Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Quick Add CTA -->
+          <button onclick="openStudentModal()" class="tap-btn px-3 py-1.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-card flex items-center gap-1">
+            <span>+ Student</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+      <!-- Subtle Dismissible Mobile FERPA Pill -->
+      <div id="ferpaBanner" class="md:hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-white border border-line text-[11px] text-muted shadow-card">
+        <span class="truncate"><strong class="text-ink">FERPA:</strong> Use initials only. 100% local on iPad.</span>
+        <button onclick="dismissFerpaBanner()" class="text-slate-400 hover:text-ink font-bold px-1 shrink-0" aria-label="Dismiss">✕</button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: MON–FRI WEEKLY SCHEDULE & QUICK CHECKLISTS                -->
+      <!-- ================================================================= -->
+      <section id="view-weekly" class="view-enter space-y-5">
+        <!-- Segmented Day Control + Action -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div id="weeklyDayTabs" class="inline-flex items-center p-1 rounded-2xl bg-slate-200/70 border border-line/60 overflow-x-auto max-w-full">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openBlockModal()" class="tap-btn px-3.5 py-2 rounded-xl bg-white border border-line hover:bg-slate-50 text-xs font-semibold text-ink shadow-card flex items-center gap-1.5">
+              <span>+ Add Time Block</span>
+            </button>
+            <button onclick="resetTodayChecks()" class="tap-btn px-3 py-2 rounded-xl text-xs font-medium text-muted hover:text-ink hover:bg-white border border-transparent hover:border-line transition">
+              Reset Checks
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Inline KPI Strip -->
+        <div id="weeklyKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Main Weekly Content (Single Day Split OR Week Overview Grid) -->
+        <div id="weeklyContent">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: CASELOAD & ASSESSMENT TRACKER                             -->
+      <!-- ================================================================= -->
+      <section id="view-caseload" class="hidden view-enter space-y-4">
+        <!-- Compact Filter Pills Row -->
+        <div class="bg-white rounded-2xl border border-line shadow-card p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="caseloadLangPills">
+            <!-- Language pills populated dynamically -->
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="filterGrade" onchange="renderCaseload()" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-line text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-600/20">
+              <option value="ALL">All Grades</option>
+              <option value="PreK">PreK</option>
+              <option value="K">K</option>
+              <option value="1">Grade 1</option>
+              <option value="2">Grade 2</option>
+              <option value="3">Grade 3</option>
+              <option value="4">Grade 4</option>
+              <option value="5">Grade 5</option>
+            </select>
+            <select id="filterService" onchange="renderCaseload()" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-line text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-teal-600/20">
+              <option value="ALL">All Services</option>
+              <option value="Therapy">Therapy</option>
+              <option value="Eval">Eval</option>
+              <option value="Consult/RTI">Consult/RTI</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Crisp Table / List Container -->
+        <div class="bg-white rounded-2xl border border-line shadow-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-line bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  <th class="py-3 pl-4 pr-2 w-10">
+                    <span class="sr-only">Select</span>
+                  </th>
+                  <th class="py-3 px-3">Student</th>
+                  <th class="py-3 px-3 hidden sm:table-cell">Language</th>
+                  <th class="py-3 px-3 hidden md:table-cell">Service</th>
+                  <th class="py-3 px-3">Goal Summary</th>
+                  <th class="py-3 px-3 hidden lg:table-cell">IEP / Eval Compliance</th>
+                  <th class="py-3 pl-2 pr-4 text-right">Profile</th>
+                </tr>
+              </thead>
+              <tbody id="caseloadTableBody" class="divide-y divide-line/80 text-xs">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Floating Bottom Group Action Bar -->
+        <div id="caseloadFloatingBar" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-30 bg-ink text-white px-4 py-2.5 rounded-full shadow-elevated flex items-center gap-3">
+          <span class="tabular text-xs font-semibold" id="floatingSelectedText">0 selected</span>
+          <button onclick="clearCaseloadSelection()" class="text-xs text-slate-300 hover:text-white font-medium">Clear</button>
+          <button onclick="launchSelectedFromCaseload()" class="tap-btn px-3.5 py-1.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">
+            Start Live Group →
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: LIVE SMALL-GROUP THERAPY RUNNER                           -->
+      <!-- ================================================================= -->
+      <section id="view-session" class="hidden view-enter space-y-4">
+        <!-- Active Group Strip & Controls -->
+        <div class="bg-white rounded-2xl border border-line shadow-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-muted shrink-0 mr-1">Group</span>
+            <div id="sessionRosterPills" class="flex items-center gap-1.5">
+              <!-- Toggle pills -->
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="resetLiveTallies()" class="tap-btn px-3 py-1.5 rounded-xl border border-line hover:bg-slate-50 text-xs font-semibold text-muted">
+              Reset Tallies
+            </button>
+            <button onclick="finishAndDraftSOAP()" class="tap-btn px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-card">
+              Finish &amp; Draft SOAP
+            </button>
+          </div>
+        </div>
+
+        <!-- Sleek Horizontal Pre-Session Grab List Strip -->
+        <div class="bg-white rounded-2xl border border-line shadow-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-ink">Pre-Session Grab List</h2>
+              <span id="grabListCount" class="tabular text-[11px] font-semibold text-muted"></span>
+            </div>
+            <button onclick="switchTab('activities')" class="text-xs font-semibold text-teal-700 hover:underline">+ Add Activity</button>
+          </div>
+          <div id="grabListChips" class="flex flex-wrap gap-2">
+            <!-- Tap-to-check materials & queued activities -->
+          </div>
+        </div>
+
+        <!-- Side-by-Side Live Student Tally Cards (up to 4) -->
+        <div id="liveCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: SOAP NOTE AUTO-DRAFTING & HISTORY                         -->
+      <!-- ================================================================= -->
+      <section id="view-soap" class="hidden view-enter space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Active Auto-Drafted Notes -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-ink">Active Drafts</h2>
+              <div class="flex items-center gap-2">
+                <button onclick="copyAllDraftSOAPs()" class="tap-btn px-3 py-1.5 rounded-xl bg-white border border-line hover:bg-slate-50 text-xs font-semibold text-ink shadow-card">
+                  Copy All
+                </button>
+                <button onclick="saveAllDraftsToHistory()" class="tap-btn px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-card">
+                  Save All to History
+                </button>
+              </div>
+            </div>
+            <div id="soapDraftsContainer" class="space-y-3">
+              <!-- Editable SOAP note drafts -->
+            </div>
+          </div>
+
+          <!-- Right: Filterable Session History Log -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-ink">Session History</h2>
+              <select id="soapHistoryFilter" onchange="renderSoapView()" class="px-2.5 py-1 rounded-lg bg-white border border-line text-xs font-medium text-ink">
+                <option value="ALL">All Students</option>
+              </select>
+            </div>
+            <div id="soapHistoryContainer" class="space-y-2.5 max-h-[68vh] overflow-y-auto pr-1">
+              <!-- Saved history cards -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 5: ACTIVITY & STIMULUS BANK                                  -->
+      <!-- ================================================================= -->
+      <section id="view-activities" class="hidden view-enter space-y-4">
+        <div class="bg-white rounded-2xl border border-line shadow-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="activityDomainPills">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="activityLangFilter" onchange="renderActivities()" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-line text-xs font-medium text-ink">
+              <option value="ALL">All Languages</option>
+              <option value="Bilingual ES/EN">Bilingual ES/EN</option>
+              <option value="Multilingual">Multilingual</option>
+              <option value="English">English</option>
+            </select>
+            <button onclick="openActivityModal()" class="tap-btn px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">
+              + Activity
+            </button>
+          </div>
+        </div>
+
+        <div id="activitiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM TAB BAR                                                 -->
+  <!-- ===================================================================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-line px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around">
+    <button onclick="switchTab('weekly')" id="mob-tab-weekly" class="mob-nav flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Week</span>
+    </button>
+    <button onclick="switchTab('caseload')" id="mob-tab-caseload" class="mob-nav flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Caseload</span>
+    </button>
+    <button onclick="switchTab('session')" id="mob-tab-session" class="mob-nav flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Live</span>
+    </button>
+    <button onclick="switchTab('soap')" id="mob-tab-soap" class="mob-nav flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>SOAP</span>
+    </button>
+    <button onclick="switchTab('activities')" id="mob-tab-activities" class="mob-nav flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      <span>Bank</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: STUDENT PROFILE & COMPLIANCE                       -->
+  <!-- ===================================================================== -->
+  <div id="studentDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeStudentModal()" class="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"></div>
+    <div class="relative ml-auto w-full max-w-lg h-full bg-white shadow-elevated flex flex-col">
+      <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+        <div>
+          <h3 id="studentModalTitle" class="text-base font-bold text-ink">Student Profile</h3>
+          <p class="text-[11px] text-muted">Use initials or ID codes only (FERPA compliant).</p>
+        </div>
+        <button onclick="closeStudentModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-muted">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <input type="hidden" id="stuIdInput" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">Initials / ID</label>
+            <input type="text" id="stuInitialsInput" placeholder="e.g., M.R." class="w-full px-3 py-2 rounded-xl border border-line text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-teal-600/25" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">Grade</label>
+            <select id="stuGradeInput" class="w-full px-3 py-2 rounded-xl border border-line text-sm bg-white">
+              <option value="PreK">PreK</option>
+              <option value="K">K</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">Language Profile</label>
+            <select id="stuLangInput" class="w-full px-3 py-2 rounded-xl border border-line text-sm bg-white">
+              <option value="English">English</option>
+              <option value="Bilingual ES/EN">Bilingual ES/EN</option>
+              <option value="Other + EN">Other + EN</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">Service Type</label>
+            <select id="stuServiceInput" class="w-full px-3 py-2 rounded-xl border border-line text-sm bg-white">
+              <option value="Therapy">Therapy</option>
+              <option value="Eval">Eval</option>
+              <option value="Consult/RTI">Consult/RTI</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">Active Goals (one per line)</label>
+          <textarea id="stuGoalsInput" rows="3" placeholder="/s/-clusters at phrase level (80%)&#10;Answer WH-questions with visual cues (80%)" class="w-full px-3 py-2 rounded-xl border border-line text-xs focus:outline-none focus:ring-2 focus:ring-teal-600/25"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">Required Materials / Supports (comma-separated)</label>
+          <input type="text" id="stuMaterialsInput" placeholder="Clear-window mask, Bilingual /s/ deck, Visual schedule" class="w-full px-3 py-2 rounded-xl border border-line text-xs focus:outline-none focus:ring-2 focus:ring-teal-600/25" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">Language / Cultural Notes</label>
+          <input type="text" id="stuNotesInput" placeholder="Home language Spanish; use dynamic assessment." class="w-full px-3 py-2 rounded-xl border border-line text-xs focus:outline-none focus:ring-2 focus:ring-teal-600/25" />
+        </div>
+
+        <!-- 6-Step Compliance Checklist -->
+        <div class="pt-2 border-t border-line space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-ink">IEP / Eval Compliance (6 Steps)</span>
+            <span id="drawerComplianceCount" class="tabular text-[11px] font-semibold text-teal-700">0/6</span>
+          </div>
+          <div id="drawerComplianceList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-line flex items-center justify-between bg-slate-50/70">
+        <button id="deleteStudentBtn" onclick="deleteStudentFromDrawer()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">
+          Delete
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-line bg-white text-xs font-semibold text-ink hover:bg-slate-50">Cancel</button>
+          <button onclick="saveStudentFromDrawer()" class="tap-btn px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Save Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD / EDIT SCHEDULE TIME BLOCK                                 -->
+  <!-- ===================================================================== -->
+  <div id="blockModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeBlockModal()" class="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white rounded-2xl shadow-elevated border border-line w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="blockModalTitle" class="text-base font-bold text-ink">Add Time Block</h3>
+        <button onclick="closeBlockModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-muted">✕</button>
+      </div>
+      <input type="hidden" id="blockIdInput" />
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-muted uppercase mb-1">Day</label>
+          <select id="blockDayInput" class="w-full px-3 py-2 rounded-xl border border-line text-xs bg-white">
+            <option value="Mon">Monday</option>
+            <option value="Tue">Tuesday</option>
+            <option value="Wed">Wednesday</option>
+            <option value="Thu">Thursday</option>
+            <option value="Fri">Friday</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-muted uppercase mb-1">Room / Location</label>
+          <input type="text" id="blockRoomInput" placeholder="e.g., Rm 104 / Speech" class="w-full px-3 py-2 rounded-xl border border-line text-xs" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-muted uppercase mb-1">Start Time</label>
+          <input type="time" id="blockStartInput" value="09:00" class="w-full px-3 py-2 rounded-xl border border-line text-xs tabular" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-muted uppercase mb-1">End Time</label>
+          <input type="time" id="blockEndInput" value="09:30" class="w-full px-3 py-2 rounded-xl border border-line text-xs tabular" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-muted uppercase mb-1">Group Label</label>
+        <input type="text" id="blockTitleInput" placeholder="e.g., Bilingual Artic Group" class="w-full px-3 py-2 rounded-xl border border-line text-xs" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-muted uppercase mb-1.5">Assign Students</label>
+        <div id="blockStudentsCheckboxes" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-line">
+        <button id="deleteBlockBtn" onclick="deleteBlockFromModal()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">Delete</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeBlockModal()" class="px-3.5 py-2 rounded-xl border border-line text-xs font-semibold text-ink">Cancel</button>
+          <button onclick="saveBlockFromModal()" class="tap-btn px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Save Block</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD CUSTOM ACTIVITY                                            -->
+  <!-- ===================================================================== -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeActivityModal()" class="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white rounded-2xl shadow-elevated border border-line w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-ink">Add Custom Activity</h3>
+        <button onclick="closeActivityModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-muted">✕</button>
+      </div>
+      <input type="text" id="actTitleInput" placeholder="Activity title (e.g., Bilingual Barrier Game)" class="w-full px-3 py-2 rounded-xl border border-line text-xs" />
+      <div class="grid grid-cols-2 gap-3">
+        <select id="actDomainInput" class="px-3 py-2 rounded-xl border border-line text-xs bg-white">
+          <option value="Articulation">Articulation</option>
+          <option value="Language">Language</option>
+          <option value="Narrative">Narrative</option>
+          <option value="AAC / Pragmatics">AAC / Pragmatics</option>
+        </select>
+        <select id="actLangInput" class="px-3 py-2 rounded-xl border border-line text-xs bg-white">
+          <option value="Bilingual ES/EN">Bilingual ES/EN</option>
+          <option value="Multilingual">Multilingual</option>
+          <option value="English">English</option>
+        </select>
+      </div>
+      <input type="text" id="actMaterialsInput" placeholder="Materials (comma-separated)" class="w-full px-3 py-2 rounded-xl border border-line text-xs" />
+      <textarea id="actDescInput" rows="2" placeholder="Short play-based, food-free instructions..." class="w-full px-3 py-2 rounded-xl border border-line text-xs"></textarea>
+      <div class="flex justify-end gap-2 pt-2 border-t border-line">
+        <button onclick="closeActivityModal()" class="px-3.5 py-2 rounded-xl border border-line text-xs font-semibold">Cancel</button>
+        <button onclick="saveCustomActivity()" class="tap-btn px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Save Activity</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-24 md:bottom-6 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION STATE & LOGIC                                             -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'slp_clinical_hub_v2';
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const DAY_FULL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday' };
+    const COMPLIANCE_STEPS = [
+      { key: 'referral', label: 'Referral' },
+      { key: 'consent', label: 'Consent' },
+      { key: 'eval', label: 'Eval / Testing' },
+      { key: 'report', label: 'Report' },
+      { key: 'iep', label: 'IEP Meeting' },
+      { key: 'pwn', label: 'Prior Written Notice' }
+    ];
+    const CUE_LEVELS = ['Ind', 'Verbal', 'Visual', 'Model', 'Tactile'];
+
+    function defaultChecklists() {
+      return {
+        morning: [
+          { id: 'm1', text: 'Review IEPs & target goals for today', done: false },
+          { id: 'm2', text: 'Grab clear-window mask & sanitizer', done: false },
+          { id: 'm3', text: 'Charge iPad & check AAC devices', done: false },
+          { id: 'm4', text: 'Prep bilingual visuals & manipulatives', done: false }
+        ],
+        transitions: [
+          { id: 't1', text: 'Sanitize table & manipulatives between groups', done: false },
+          { id: 't2', text: 'Escort students & confirm next pick-up', done: false },
+          { id: 't3', text: 'Quickly jot live observations before next bell', done: false }
+        ],
+        endOfDay: [
+          { id: 'e1', text: 'Copy finalized SOAP notes to school system', done: false },
+          { id: 'e2', text: 'File signed consent / eval protocols securely', done: false },
+          { id: 'e3', text: 'Export JSON backup (especially Fridays)', done: false }
+        ]
+      };
+    }
+
+    const DEMO_DATA = {
+      students: [
+        {
+          id: 's1', initials: 'M.R.', grade: '1', language: 'Bilingual ES/EN', service: 'Therapy',
+          notes: 'Home language Spanish. Shared phonemes (/s/, /l/) first.',
+          goals: ['Produce initial /s/ & /s/-clusters in phrases (80%)', 'Categorize Tier-2 vocabulary using 2+ attributes (80%)'],
+          materials: ['Bilingual /s/ deck', 'Visual schedule', 'Star token board'],
+          compliance: { referral: true, consent: true, eval: true, report: true, iep: true, pwn: true }
+        },
+        {
+          id: 's2', initials: 'S.G.', grade: '2', language: 'Bilingual ES/EN', service: 'Eval',
+          notes: 'Triennial re-eval in progress (dynamic SLAM retell).',
+          goals: ['Formulate past-tense SVO sentences (80%)', 'Answer literal/inferential WH-questions (80%)'],
+          materials: ['SLAM picture cards', 'WH-question cue strip'],
+          compliance: { referral: true, consent: true, eval: true, report: false, iep: false, pwn: false }
+        },
+        {
+          id: 's3', initials: 'L.T.', grade: 'K', language: 'Other + EN', service: 'Therapy',
+          notes: 'Home language Vietnamese. TouchChat WordPower 60.',
+          goals: ['Combine 2+ AAC core symbols to request/comment (4/5)', 'Follow 2-step spatial directions (80%)'],
+          materials: ['TouchChat iPad AAC', 'Core vocab board', 'Pop-up toy'],
+          compliance: { referral: true, consent: true, eval: true, report: true, iep: false, pwn: false }
+        },
+        {
+          id: 's4', initials: 'D.K.', grade: '3', language: 'English', service: 'Therapy',
+          notes: 'Working on prevocalic /r/ generalization into reading.',
+          goals: ['Produce prevocalic /r/ & vocalic /er/ at sentence level (85%)'],
+          materials: ['Tongue placement model', 'Reading strips', 'Mirror'],
+          compliance: { referral: true, consent: true, eval: true, report: true, iep: true, pwn: true }
+        },
+        {
+          id: 's5', initials: 'A.V.', grade: '4', language: 'Bilingual ES/EN', service: 'Eval',
+          notes: 'Initial eval; teacher noted narrative organization needs.',
+          goals: ['Retell grade-level story with 4/5 grammar elements (80%)'],
+          materials: ['Story grammar braid', 'BESA/CELF-5 protocol'],
+          compliance: { referral: true, consent: true, eval: true, report: false, iep: false, pwn: false }
+        },
+        {
+          id: 's6', initials: 'H.A.', grade: '1', language: 'Other + EN', service: 'Consult/RTI',
+          notes: 'Home language Arabic. Strong L1 receptive skills.',
+          goals: ['Use plural -s and present progressive -ing (80%)'],
+          materials: ['Action verb cards', 'Mini farm animals'],
+          compliance: { referral: true, consent: true, eval: true, report: true, iep: true, pwn: true }
+        }
+      ],
+      scheduleBlocks: [
+        { id: 'b1', day: 'Mon', start: '09:00', end: '09:30', room: 'Speech Rm', title: 'Bilingual Artic & Lang', studentIds: ['s1', 's2'] },
+        { id: 'b2', day: 'Mon', start: '10:15', end: '10:45', room: 'Rm 102', title: 'AAC & Early Language', studentIds: ['s3', 's6'] },
+        { id: 'b3', day: 'Mon', start: '13:30', end: '14:00', room: 'Speech Rm', title: 'Vocalic /r/ Generalization', studentIds: ['s4'] },
+        { id: 'b4', day: 'Tue', start: '09:00', end: '09:30', room: 'Speech Rm', title: 'Bilingual Artic & Lang', studentIds: ['s1', 's2'] },
+        { id: 'b5', day: 'Tue', start: '11:00', end: '11:45', room: 'Rm 402', title: 'Eval Observation Block', studentIds: ['s5'] },
+        { id: 'b6', day: 'Wed', start: '10:15', end: '10:45', room: 'Rm 102', title: 'AAC & Early Language', studentIds: ['s3', 's6'] },
+        { id: 'b7', day: 'Thu', start: '09:00', end: '09:30', room: 'Speech Rm', title: 'Bilingual Artic & Lang', studentIds: ['s1', 's2'] },
+        { id: 'b8', day: 'Thu', start: '13:30', end: '14:00', room: 'Speech Rm', title: 'Vocalic /r/ Generalization', studentIds: ['s4'] },
+        { id: 'b9', day: 'Fri', start: '09:30', end: '10:15', room: 'Speech Rm', title: 'Dynamic Assessment & Report', studentIds: ['s5'] }
+      ],
+      dailyToggles: {},
+      checklists: {
+        Mon: defaultChecklists(),
+        Tue: defaultChecklists(),
+        Wed: defaultChecklists(),
+        Thu: defaultChecklists(),
+        Fri: defaultChecklists()
+      },
+      activities: [
+        {
+          id: 'a1', title: 'Bilingual Cognate Sound Sort', domain: 'Articulation', language: 'Bilingual ES/EN',
+          materials: ['Cognate picture cards', 'Sorting mats', 'Mirror'],
+          description: 'Compare shared phonemes (/s/, /l/, /f/, /m/) across Spanish and English cognates (e.g., sol/sun, sopa/soup).'
+        },
+        {
+          id: 'a2', title: 'SLAM Dynamic Narrative Retell', domain: 'Narrative', language: 'Multilingual',
+          materials: ['SLAM sequence cards', 'Story grammar icons'],
+          description: 'Culturally responsive visual sequencing cards for dynamic assessment and story grammar elements in any language.'
+        },
+        {
+          id: 'a3', title: 'Core Vocab Barrier Game', domain: 'AAC / Pragmatics', language: 'Multilingual',
+          materials: ['File folder divider', 'Mini manipulatives', 'Core board'],
+          description: 'Food-free play-based barrier game targeting 2-word core directives (put, in, on, big, more) via AAC or speech.'
+        },
+        {
+          id: 'a4', title: 'Semantic Feature Detective', domain: 'Language', language: 'Bilingual ES/EN',
+          materials: ['Attribute cue rings', 'Tier-2 vocab cards'],
+          description: 'Describe nouns by category, function, appearance, and location while validating conceptual knowledge in L1 and L2.'
+        },
+        {
+          id: 'a5', title: 'Action Verb Mystery Bag', domain: 'Language', language: 'English',
+          materials: ['Mystery bag', 'Action figurines', 'Verb strips'],
+          description: 'Pull figurines and act out routines to elicit present progressive -ing and regular/irregular past tense.'
+        }
+      ],
+      soapHistory: [
+        {
+          id: 'h1', studentId: 's1', initials: 'M.R.', date: '2026-12-18',
+          s: 'M.R. entered willingly and stayed engaged during small-group play.',
+          o: 'Targeted initial /s/ and /s/-clusters across bilingual cognates. Achieved 84% independent accuracy (16/19 trials) with visual cues.',
+          a: 'Strong L1/L2 transfer on shared alveolar /s/ targets.',
+          p: 'Continue fading visual cues toward phrase-level carryover.'
+        }
+      ]
+    };
+
+    let state = {};
+    let currentTab = 'weekly';
+    let selectedDay = 'Mon';
+    let activeChecklistTab = 'morning';
+    let caseloadLangFilter = 'ALL';
+    let caseloadSelectedIds = new Set();
+    let globalQuery = '';
+
+    // Live session ephemeral state
+    let liveGroupIds = ['s1', 's2'];
+    let liveData = {};
+    let grabChecked = {};
+    let queuedActivityIds = [];
+    let soapDrafts = [];
+
+    // Helper: safely extract goal text whether string or object
+    function getGoalText(goal, fallback = 'No goal set') {
+      if (!goal) return fallback;
+      return typeof goal === 'string' ? goal : (goal.text || fallback);
+    }
+
+    // =========================================================================
+    // INIT & STORAGE
+    // =========================================================================
+    function init() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { state = JSON.parse(raw); } catch { state = structuredClone(DEMO_DATA); }
+      } else {
+        state = structuredClone(DEMO_DATA);
+        save();
+      }
+      const now = new Date();
+      document.getElementById('topBarDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()];
+      if (DAYS.includes(wd)) selectedDay = wd;
+
+      if (localStorage.getItem('slp_hide_ferpa') === '1') {
+        document.getElementById('ferpaBanner')?.classList.add('hidden');
+      }
+
+      // Single delegated listener for SOAP history copy buttons
+      document.getElementById('soapHistoryContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-soap]');
+        if (!btn) return;
+        const note = state.soapHistory.find(item => item.id === btn.dataset.copySoap);
+        if (note) copyText(formatSoap(note));
+      });
+
+      syncLiveBuffers();
+      switchTab('weekly');
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateNavBadges();
+    }
+
+    function updateNavBadges() {
+      document.getElementById('side-badge-caseload').textContent = state.students.length;
+      document.getElementById('side-badge-session').textContent = liveGroupIds.length;
+      document.getElementById('side-badge-soap').textContent = state.soapHistory.length;
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL SEARCH
+    // =========================================================================
+    const VIEW_TITLES = {
+      weekly: 'Weekly Schedule',
+      caseload: 'Caseload & Assessments',
+      session: 'Live Group Session',
+      soap: 'SOAP Notes',
+      activities: 'Activity & Stimulus Bank'
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('topBarTitle').textContent = VIEW_TITLES[tab] || 'SLP Clinical Hub';
+      ['weekly', 'caseload', 'session', 'soap', 'activities'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const sideBtn = document.getElementById(`side-tab-${t}`);
+        if (sideBtn) {
+          if (t === tab) {
+            sideBtn.className = 'side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition bg-teal-50 text-teal-800';
+          } else {
+            sideBtn.className = 'side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition text-muted hover:bg-slate-50 hover:text-ink';
+          }
+        }
+        const mobBtn = document.getElementById(`mob-tab-${t}`);
+        if (mobBtn) {
+          mobBtn.className = t === tab
+            ? 'mob-nav flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold text-teal-700'
+            : 'mob-nav flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold text-muted';
+        }
+      });
+
+      updateNavBadges();
+      if (tab === 'weekly') renderWeekly();
+      if (tab === 'caseload') renderCaseload();
+      if (tab === 'session') renderLiveSession();
+      if (tab === 'soap') renderSoapView();
+      if (tab === 'activities') renderActivities();
+    }
+
+    function handleGlobalSearch(val) {
+      globalQuery = val.trim().toLowerCase();
+      if (currentTab === 'caseload') renderCaseload();
+      if (currentTab === 'activities') renderActivities();
+      if (currentTab === 'weekly') renderWeekly();
+    }
+
+    function toggleDataMenu(e) {
+      e.stopPropagation();
+      document.getElementById('dataMenuDropdown').classList.toggle('hidden');
+    }
+    function closeDataMenu() {
+      document.getElementById('dataMenuDropdown').classList.add('hidden');
+    }
+    document.addEventListener('click', () => closeDataMenu());
+
+    function dismissFerpaBanner() {
+      document.getElementById('ferpaBanner').classList.add('hidden');
+      localStorage.setItem('slp_hide_ferpa', '1');
+    }
+
+    // =========================================================================
+    // VIEW 1: WEEKLY SCHEDULE & QUICK CHECKLISTS
+    // =========================================================================
+    function renderWeekly() {
+      const dayTabsEl = document.getElementById('weeklyDayTabs');
+      const items = [...DAYS, 'ALL'];
+      dayTabsEl.innerHTML = items.map(d => {
+        const active = selectedDay === d;
+        const label = d === 'ALL' ? 'Week Overview' : d;
+        return `<button onclick="setDay('${d}')" class="tap-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-white text-ink shadow-card' : 'text-muted hover:text-ink'}">${label}</button>`;
+      }).join('');
+
+      const kpiDay = selectedDay === 'ALL' ? 'Mon' : selectedDay;
+      const dayBlocks = selectedDay === 'ALL' ? state.scheduleBlocks : state.scheduleBlocks.filter(b => b.day === selectedDay);
+      const uniqueStuIds = new Set();
+      dayBlocks.forEach(b => b.studentIds.forEach(id => uniqueStuIds.add(id)));
+      let seenCount = 0, soapDoneCount = 0;
+      uniqueStuIds.forEach(id => {
+        const t = getDailyToggle(kpiDay, id);
+        if (t.Seen) seenCount++;
+        if (t.SOAP) soapDoneCount++;
+      });
+      const chkObj = state.checklists[kpiDay] || defaultChecklists();
+      const allChecks = [...chkObj.morning, ...chkObj.transitions, ...chkObj.endOfDay];
+      const checksDone = allChecks.filter(c => c.done).length;
+
+      document.getElementById('weeklyKpiStrip').innerHTML = `
+        ${kpiCard('Sessions ' + (selectedDay === 'ALL' ? 'This Week' : 'Today'), dayBlocks.length, `${uniqueStuIds.size} students`, 'text-ink')}
+        ${kpiCard('Students Seen', seenCount, `of ${uniqueStuIds.size} scheduled`, 'text-teal-700')}
+        ${kpiCard('SOAP Notes Done', soapDoneCount, `of ${uniqueStuIds.size} scheduled`, 'text-emerald-700')}
+        ${kpiCard('Checklists Complete', `${checksDone}/${allChecks.length}`, `${allChecks.length ? Math.round((checksDone/allChecks.length)*100) : 0}% done`, 'text-indigo-700')}
+      `;
+
+      const container = document.getElementById('weeklyContent');
+
+      if (selectedDay === 'ALL') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3.5">
+            ${DAYS.map(d => {
+              const blocks = state.scheduleBlocks.filter(b => b.day === d).sort((a,b) => a.start.localeCompare(b.start));
+              return `
+                <div class="bg-white rounded-2xl border border-line shadow-card p-3.5 flex flex-col gap-3">
+                  <div class="flex items-center justify-between border-b border-line/70 pb-2">
+                    <button onclick="setDay('${d}')" class="text-xs font-bold text-ink hover:text-teal-700">${DAY_FULL[d]}</button>
+                    <span class="tabular text-[11px] font-semibold text-muted">${blocks.length}</span>
+                  </div>
+                  <div class="space-y-2 flex-1">
+                    ${blocks.length === 0 ? `<p class="text-[11px] text-slate-400 italic py-2">No blocks scheduled.</p>` : blocks.map(b => `
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-line/80 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="tabular font-semibold text-teal-700">${fmtTime(b.start)}–${fmtTime(b.end)}</span>
+                          <span class="text-muted truncate max-w-[75px]">${esc(b.room)}</span>
+                        </div>
+                        <div class="text-xs font-semibold text-ink truncate">${esc(b.title)}</div>
+                        <div class="flex flex-wrap gap-1">
+                          ${b.studentIds.map(sid => {
+                            const s = state.students.find(x => x.id === sid);
+                            return s ? `<span class="px-1.5 py-0.5 rounded-md bg-white border border-line text-[10px] font-bold text-ink">${esc(s.initials)}</span>` : '';
+                          }).join('')}
+                        </div>
+                        <button onclick="launchBlock('${b.id}')" class="tap-btn w-full mt-1 py-1 rounded-lg bg-white border border-line hover:border-teal-600 hover:text-teal-700 text-[11px] font-semibold text-ink transition">
+                          Launch →
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const blocks = state.scheduleBlocks
+        .filter(b => b.day === selectedDay)
+        .filter(b => {
+          if (!globalQuery) return true;
+          const stuText = b.studentIds.map(id => state.students.find(s => s.id === id)?.initials || '').join(' ');
+          return `${b.title} ${b.room} ${stuText}`.toLowerCase().includes(globalQuery);
+        })
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+      const dayChecklist = state.checklists[selectedDay] || defaultChecklists();
+      const activeList = dayChecklist[activeChecklistTab] || [];
+      const activeDone = activeList.filter(i => i.done).length;
+      const pct = activeList.length ? Math.round((activeDone / activeList.length) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 space-y-3.5">
+            ${blocks.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+                <p class="text-sm font-semibold text-ink">No sessions scheduled for ${DAY_FULL[selectedDay]}.</p>
+                <button onclick="openBlockModal('${selectedDay}')" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold">+ Add Time Block</button>
+              </div>
+            ` : blocks.map(b => `
+              <div class="bg-white rounded-2xl border border-line shadow-card p-4 sm:p-5 space-y-3.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="tabular text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">${fmtTime(b.start)} – ${fmtTime(b.end)}</span>
+                      <span class="text-xs font-medium text-muted">${esc(b.room || 'Room TBD')}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-ink">${esc(b.title)}</h3>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="openBlockModal('${selectedDay}', '${b.id}')" class="px-2.5 py-1.5 rounded-xl border border-line hover:bg-slate-50 text-xs font-medium text-muted">Edit</button>
+                    <button onclick="launchBlock('${b.id}')" class="tap-btn px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-card">
+                      Launch Group →
+                    </button>
+                  </div>
+                </div>
+
+                <div class="divide-y divide-line/70 border-t border-line/70 pt-1">
+                  ${b.studentIds.map(sid => {
+                    const s = state.students.find(x => x.id === sid);
+                    if (!s) return '';
+                    const t = getDailyToggle(selectedDay, sid);
+                    return `
+                      <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-8 h-8 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${esc(s.initials)}</span>
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="text-xs font-bold text-ink">Gr ${esc(s.grade)}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${langBadgeClass(s.language)}">${esc(s.language)}</span>
+                            </div>
+                            <p class="text-[11px] text-muted truncate">${esc(getGoalText(s.goals?.[0], ''))}</p>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-wrap shrink-0">
+                          ${['Seen', 'Data', 'SOAP', 'Parent', 'Eval'].map(key => {
+                            const on = !!t[key];
+                            return `<button onclick="flipDailyToggle('${selectedDay}', '${sid}', '${key}')" class="tap-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${on ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-line text-muted hover:text-ink'}">${on ? '✓ ' : ''}${key}</button>`;
+                          }).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-line shadow-card p-5 space-y-4 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-ink">${DAY_FULL[selectedDay]} Checklists</h3>
+              <span class="tabular text-xs font-semibold text-teal-700">${pct}%</span>
+            </div>
+
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+
+            <div class="grid grid-cols-3 p-1 rounded-xl bg-slate-100 text-[11px] font-semibold">
+              ${[
+                { k: 'morning', l: 'Morning Prep' },
+                { k: 'transitions', l: 'Transitions' },
+                { k: 'endOfDay', l: 'End of Day' }
+              ].map(t => `<button onclick="setChecklistTab('${t.k}')" class="py-1.5 rounded-lg transition ${activeChecklistTab === t.k ? 'bg-white text-ink shadow-card' : 'text-muted hover:text-ink'}">${t.l}</button>`).join('')}
+            </div>
+
+            <div class="space-y-2">
+              ${activeList.map(item => `
+                <div class="flex items-center justify-between gap-2.5 group py-1">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" class="circle-chk" ${item.done ? 'checked' : ''} onchange="toggleCheckItem('${selectedDay}', '${activeChecklistTab}', '${item.id}')" />
+                    <span class="text-xs leading-snug ${item.done ? 'line-through text-slate-400' : 'text-ink font-medium'}">${esc(item.text)}</span>
+                  </label>
+                  <button onclick="deleteCheckItem('${selectedDay}', '${activeChecklistTab}', '${item.id}')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-600 text-xs px-1 transition">✕</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-2 pt-3 border-t border-line/80">
+              <input type="text" id="newCheckInput" placeholder="Add custom check item..." onkeydown="if(event.key==='Enter') addCheckItem()"
+                class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 border border-line text-xs focus:outline-none focus:ring-2 focus:ring-teal-600/20" />
+              <button onclick="addCheckItem()" class="tap-btn px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-semibold">Add</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function kpiCard(label, value, sub, colorClass) {
+      return `
+        <div class="bg-white rounded-2xl border border-line shadow-card px-4 py-3.5">
+          <div class="text-[11px] font-medium text-muted">${label}</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="tabular text-xl font-bold ${colorClass}">${value}</span>
+            <span class="text-[11px] text-slate-400 truncate">${sub}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function setDay(d) { selectedDay = d; renderWeekly(); }
+    function setChecklistTab(t) { activeChecklistTab = t; renderWeekly(); }
+    function getDailyToggle(day, sid) {
+      if (!state.dailyToggles[day]) state.dailyToggles[day] = {};
+      if (!state.dailyToggles[day][sid]) state.dailyToggles[day][sid] = {};
+      return state.dailyToggles[day][sid];
+    }
+    function flipDailyToggle(day, sid, key) {
+      const t = getDailyToggle(day, sid);
+      t[key] = !t[key];
+      save();
+      renderWeekly();
+    }
+    function toggleCheckItem(day, cat, id) {
+      const item = state.checklists[day]?.[cat]?.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      save();
+      renderWeekly();
+    }
+    function addCheckItem() {
+      const inp = document.getElementById('newCheckInput');
+      const text = inp?.value.trim();
+      if (!text || selectedDay === 'ALL') return;
+      if (!state.checklists[selectedDay]) state.checklists[selectedDay] = defaultChecklists();
+      state.checklists[selectedDay][activeChecklistTab].push({ id: 'c' + Date.now(), text, done: false });
+      save();
+      renderWeekly();
+    }
+    function deleteCheckItem(day, cat, id) {
+      if (!state.checklists[day]?.[cat]) return;
+      state.checklists[day][cat] = state.checklists[day][cat].filter(i => i.id !== id);
+      save();
+      renderWeekly();
+    }
+    function resetTodayChecks() {
+      const day = selectedDay === 'ALL' ? 'Mon' : selectedDay;
+      ['morning', 'transitions', 'endOfDay'].forEach(cat => {
+        state.checklists[day]?.[cat]?.forEach(i => i.done = false);
+      });
+      state.dailyToggles[day] = {};
+      save();
+      renderWeekly();
+      toast(`Reset checks for ${DAY_FULL[day]}`);
+    }
+    function launchBlock(blockId) {
+      const b = state.scheduleBlocks.find(x => x.id === blockId);
+      if (!b || !b.studentIds.length) return;
+      liveGroupIds = b.studentIds.slice(0, 4);
+      syncLiveBuffers();
+      toast(`Launched "${b.title}" into Live Session`);
+      switchTab('session');
+    }
+
+    // Time Block Modal
+    function openBlockModal(defaultDay = null, blockId = null) {
+      const modal = document.getElementById('blockModal');
+      const delBtn = document.getElementById('deleteBlockBtn');
+      const b = blockId ? state.scheduleBlocks.find(x => x.id === blockId) : null;
+      document.getElementById('blockModalTitle').textContent = b ? 'Edit Time Block' : 'Add Time Block';
+      document.getElementById('blockIdInput').value = b ? b.id : '';
+      document.getElementById('blockDayInput').value = b ? b.day : (defaultDay && defaultDay !== 'ALL' ? defaultDay : 'Mon');
+      document.getElementById('blockStartInput').value = b ? b.start : '09:00';
+      document.getElementById('blockEndInput').value = b ? b.end : '09:30';
+      document.getElementById('blockRoomInput').value = b ? b.room : 'Speech Rm';
+      document.getElementById('blockTitleInput').value = b ? b.title : '';
+      delBtn.classList.toggle('hidden', !b);
+
+      document.getElementById('blockStudentsCheckboxes').innerHTML = state.students.map(s => {
+        const chk = b ? b.studentIds.includes(s.id) : false;
+        return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-slate-50 text-xs font-semibold cursor-pointer">
+          <input type="checkbox" class="block-stu-chk rounded text-teal-600" value="${s.id}" ${chk ? 'checked' : ''} /> ${esc(s.initials)}
+        </label>`;
+      }).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeBlockModal() {
+      const m = document.getElementById('blockModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveBlockFromModal() {
+      const id = document.getElementById('blockIdInput').value || ('b' + Date.now());
+      const studentIds = Array.from(document.querySelectorAll('.block-stu-chk:checked')).map(c => c.value);
+      const obj = {
+        id,
+        day: document.getElementById('blockDayInput').value,
+        start: document.getElementById('blockStartInput').value || '09:00',
+        end: document.getElementById('blockEndInput').value || '09:30',
+        room: document.getElementById('blockRoomInput').value.trim() || 'Speech Rm',
+        title: document.getElementById('blockTitleInput').value.trim() || 'Small Group Session',
+        studentIds
+      };
+      const idx = state.scheduleBlocks.findIndex(x => x.id === id);
+      if (idx > -1) state.scheduleBlocks[idx] = obj;
+      else state.scheduleBlocks.push(obj);
+      save(); closeBlockModal(); renderWeekly();
+      toast('Schedule block saved');
+    }
+    function deleteBlockFromModal() {
+      const id = document.getElementById('blockIdInput').value;
+      state.scheduleBlocks = state.scheduleBlocks.filter(x => x.id !== id);
+      save(); closeBlockModal(); renderWeekly();
+      toast('Schedule block deleted');
+    }
+
+    // =========================================================================
+    // VIEW 2: CASELOAD & ASSESSMENT TRACKER
+    // =========================================================================
+    function renderCaseload() {
+      const langs = ['ALL', 'English', 'Bilingual ES/EN', 'Other + EN'];
+      document.getElementById('caseloadLangPills').innerHTML = langs.map(l => {
+        const active = caseloadLangFilter === l;
+        return `<button onclick="setCaseloadLang('${l}')" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-ink text-white' : 'bg-slate-100 text-muted hover:text-ink'}">${l === 'ALL' ? 'All Languages' : l}</button>`;
+      }).join('');
+
+      const grade = document.getElementById('filterGrade').value;
+      const service = document.getElementById('filterService').value;
+
+      const rows = state.students.filter(s => {
+        if (caseloadLangFilter !== 'ALL' && s.language !== caseloadLangFilter) return false;
+        if (grade !== 'ALL' && s.grade !== grade) return false;
+        if (service !== 'ALL' && s.service !== service) return false;
+        if (globalQuery) {
+          const hay = `${s.initials} ${s.language} ${s.service} ${s.notes || ''} ${(s.goals || []).map(g => getGoalText(g, '')).join(' ')}`.toLowerCase();
+          if (!hay.includes(globalQuery)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('caseloadTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-muted">No matching students.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(s => {
+          const checked = caseloadSelectedIds.has(s.id);
+          const comp = s.compliance || {};
+          const done = COMPLIANCE_STEPS.filter(st => comp[st.key]).length;
+          return `
+            <tr class="hover:bg-slate-50/70 transition ${checked ? 'bg-teal-50/40' : ''}">
+              <td class="py-3 pl-4 pr-2">
+                <input type="checkbox" class="circle-chk" ${checked ? 'checked' : ''} onchange="toggleCaseloadSelect('${s.id}')" />
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${esc(s.initials)}</span>
+                  <div>
+                    <div class="font-bold text-ink">${esc(s.initials)}</div>
+                    <div class="text-[11px] text-muted">Grade ${esc(s.grade)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-3 hidden sm:table-cell">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${langBadgeClass(s.language)}">${esc(s.language)}</span>
+              </td>
+              <td class="py-3 px-3 hidden md:table-cell">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-ink font-medium text-[11px]">${esc(s.service)}</span>
+              </td>
+              <td class="py-3 px-3 max-w-xs">
+                <p class="text-xs text-ink line-clamp-1">${esc(getGoalText(s.goals?.[0]))}</p>
+              </td>
+              <td class="py-3 px-3 hidden lg:table-cell">
+                <div class="flex items-center gap-2" title="${done}/6 steps complete">
+                  <div class="flex items-center gap-1">
+                    ${COMPLIANCE_STEPS.map(st => `<span class="w-2.5 h-2.5 rounded-full ${comp[st.key] ? 'bg-teal-600' : 'bg-slate-200'}" title="${st.label}"></span>`).join('')}
+                  </div>
+                  <span class="tabular text-[11px] font-semibold text-muted">${done}/6</span>
+                </div>
+              </td>
+              <td class="py-3 pl-2 pr-4 text-right">
+                <button onclick="openStudentModal('${s.id}')" class="px-2.5 py-1 rounded-lg border border-line bg-white hover:bg-slate-50 text-[11px] font-semibold text-ink">
+                  Open
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const bar = document.getElementById('caseloadFloatingBar');
+      if (caseloadSelectedIds.size > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('floatingSelectedText').textContent = `${caseloadSelectedIds.size} selected`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function setCaseloadLang(l) { caseloadLangFilter = l; renderCaseload(); }
+    function toggleCaseloadSelect(id) {
+      if (caseloadSelectedIds.has(id)) caseloadSelectedIds.delete(id);
+      else if (caseloadSelectedIds.size < 4) caseloadSelectedIds.add(id);
+      else toast('Select up to 4 students for a live group');
+      renderCaseload();
+    }
+    function clearCaseloadSelection() { caseloadSelectedIds.clear(); renderCaseload(); }
+    function launchSelectedFromCaseload() {
+      if (caseloadSelectedIds.size === 0) return;
+      liveGroupIds = Array.from(caseloadSelectedIds);
+      caseloadSelectedIds.clear();
+      syncLiveBuffers();
+      switchTab('session');
+    }
+
+    // Student Slide-Over Drawer
+    function openStudentModal(id = null) {
+      const s = id ? state.students.find(x => x.id === id) : null;
+      document.getElementById('studentModalTitle').textContent = s ? `Edit ${s.initials}` : 'New Student';
+      document.getElementById('stuIdInput').value = s ? s.id : '';
+      document.getElementById('stuInitialsInput').value = s ? s.initials : '';
+      document.getElementById('stuGradeInput').value = s ? s.grade : '1';
+      document.getElementById('stuLangInput').value = s ? s.language : 'Bilingual ES/EN';
+      document.getElementById('stuServiceInput').value = s ? s.service : 'Therapy';
+      document.getElementById('stuGoalsInput').value = s ? (s.goals || []).map(g => getGoalText(g, '')).filter(Boolean).join('\n') : '';
+      document.getElementById('stuMaterialsInput').value = s ? (s.materials || []).join(', ') : '';
+      document.getElementById('stuNotesInput').value = s ? (s.notes || '') : '';
+      document.getElementById('deleteStudentBtn').classList.toggle('hidden', !s);
+
+      const comp = s?.compliance || {};
+      document.getElementById('drawerComplianceList').innerHTML = COMPLIANCE_STEPS.map(st => `
+        <label class="flex items-center gap-2.5 p-2 rounded-xl border border-line bg-slate-50/70 text-xs font-medium text-ink cursor-pointer">
+          <input type="checkbox" class="circle-chk drawer-comp-chk" data-key="${st.key}" ${comp[st.key] ? 'checked' : ''} onchange="updateDrawerCompCount()" />
+          ${st.label}
+        </label>
+      `).join('');
+      updateDrawerCompCount();
+
+      document.getElementById('studentDrawer').classList.remove('hidden');
+    }
+    function updateDrawerCompCount() {
+      const checks = Array.from(document.querySelectorAll('.drawer-comp-chk'));
+      const done = checks.filter(c => c.checked).length;
+      document.getElementById('drawerComplianceCount').textContent = `${done}/6`;
+    }
+    function closeStudentModal() { document.getElementById('studentDrawer').classList.add('hidden'); }
+    function saveStudentFromDrawer() {
+      const initials = document.getElementById('stuInitialsInput').value.trim().toUpperCase();
+      if (!initials) { toast('Initials required'); return; }
+      const id = document.getElementById('stuIdInput').value || ('s' + Date.now());
+      const compliance = {};
+      document.querySelectorAll('.drawer-comp-chk').forEach(c => { compliance[c.dataset.key] = c.checked; });
+      const goals = document.getElementById('stuGoalsInput').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const materials = document.getElementById('stuMaterialsInput').value.split(',').map(x => x.trim()).filter(Boolean);
+
+      const obj = {
+        id, initials,
+        grade: document.getElementById('stuGradeInput').value,
+        language: document.getElementById('stuLangInput').value,
+        service: document.getElementById('stuServiceInput').value,
+        goals, materials,
+        notes: document.getElementById('stuNotesInput').value.trim(),
+        compliance
+      };
+      const idx = state.students.findIndex(x => x.id === id);
+      if (idx > -1) state.students[idx] = obj;
+      else state.students.unshift(obj);
+      save(); closeStudentModal();
+      if (currentTab === 'caseload') renderCaseload();
+      if (currentTab === 'weekly') renderWeekly();
+      toast(`Saved ${initials}`);
+    }
+    function deleteStudentFromDrawer() {
+      const id = document.getElementById('stuIdInput').value;
+      state.students = state.students.filter(s => s.id !== id);
+      liveGroupIds = liveGroupIds.filter(x => x !== id);
+      save(); closeStudentModal(); renderCaseload();
+      toast('Student removed');
+    }
+
+    // =========================================================================
+    // VIEW 3: LIVE SMALL-GROUP THERAPY RUNNER
+    // =========================================================================
+    function syncLiveBuffers() {
+      liveGroupIds = liveGroupIds.filter(id => state.students.some(s => s.id === id));
+      liveGroupIds.forEach(id => {
+        if (!liveData[id]) {
+          liveData[id] = { goalIdx: 0, correct: 0, prompted: 0, incorrect: 0, history: [], cue: 'Ind', note: '' };
+        }
+      });
+    }
+
+    function renderLiveSession() {
+      syncLiveBuffers();
+      document.getElementById('sessionRosterPills').innerHTML = state.students.map(s => {
+        const active = liveGroupIds.includes(s.id);
+        return `<button onclick="toggleLiveStudent('${s.id}')" class="tap-btn px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-slate-50 border-line text-muted hover:text-ink'}">${esc(s.initials)}</button>`;
+      }).join('');
+
+      const activeStudents = liveGroupIds.map(id => state.students.find(s => s.id === id)).filter(Boolean);
+      const mats = new Set();
+      activeStudents.forEach(s => (s.materials || []).forEach(m => mats.add(m)));
+      queuedActivityIds.forEach(aid => {
+        const act = state.activities.find(a => a.id === aid);
+        if (act) {
+          mats.add(`Activity: ${act.title}`);
+          (act.materials || []).forEach(m => mats.add(m));
+        }
+      });
+      const matArr = Array.from(mats);
+      const checkedCount = matArr.filter(m => grabChecked[m]).length;
+      document.getElementById('grabListCount').textContent = matArr.length ? `${checkedCount}/${matArr.length} ready` : '';
+      document.getElementById('grabListChips').innerHTML = matArr.length === 0
+        ? `<span class="text-xs text-muted">Select students or queue an activity to build your grab list.</span>`
+        : matArr.map(m => {
+            const done = !!grabChecked[m];
+            return `<button onclick="toggleGrabItem('${esc(m).replace(/'/g, "\\'")}')" class="tap-btn px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition ${done ? 'bg-emerald-50 border-emerald-200 text-emerald-700 line-through' : 'bg-slate-50 border-line text-ink hover:border-teal-600'}">
+              <span>${done ? '✓' : '○'}</span>${esc(m)}
+            </button>`;
+          }).join('');
+
+      const grid = document.getElementById('liveCardsGrid');
+      if (activeStudents.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-xs text-muted">Tap student initials above (up to 4) to start live tracking.</div>`;
+        return;
+      }
+
+      grid.innerHTML = activeStudents.map(s => {
+        const d = liveData[s.id];
+        const goals = s.goals || ['General speech/language goal'];
+        const total = d.correct + d.prompted + d.incorrect;
+        const indPct = total ? Math.round((d.correct / total) * 100) : 0;
+        const supPct = total ? Math.round(((d.correct + d.prompted) / total) * 100) : 0;
+
+        return `
+          <div class="bg-white rounded-2xl border border-line shadow-card p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-11 h-11 rounded-2xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shrink-0">${esc(s.initials)}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-bold text-ink">Gr ${esc(s.grade)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${langBadgeClass(s.language)}">${esc(s.language)}</span>
+                  </div>
+                  <p class="text-xs text-muted mt-0.5 line-clamp-1">${esc(getGoalText(goals[d.goalIdx] || goals[0], 'General speech/language goal'))}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="tabular text-2xl font-extrabold text-teal-700 leading-none">${indPct}%</div>
+                <div class="tabular text-[11px] font-medium text-muted mt-1">Ind • <span class="text-amber-700">${supPct}% Sup</span></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="tally('${s.id}','correct')" class="tap-btn py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white flex flex-col items-center justify-center shadow-card">
+                <span class="tabular text-xl font-extrabold leading-none">+ ${d.correct}</span>
+                <span class="text-[11px] font-semibold mt-1 opacity-90">Correct</span>
+              </button>
+              <button onclick="tally('${s.id}','prompted')" class="tap-btn py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white flex flex-col items-center justify-center shadow-card">
+                <span class="tabular text-xl font-extrabold leading-none">~ ${d.prompted}</span>
+                <span class="text-[11px] font-semibold mt-1 opacity-90">Prompted</span>
+              </button>
+              <button onclick="tally('${s.id}','incorrect')" class="tap-btn py-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white flex flex-col items-center justify-center shadow-card">
+                <span class="tabular text-xl font-extrabold leading-none">− ${d.incorrect}</span>
+                <span class="text-[11px] font-semibold mt-1 opacity-90">Incorrect</span>
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold uppercase tracking-wider text-muted">Cueing Level</span>
+                <button onclick="undoTally('${s.id}')" ${d.history.length === 0 ? 'disabled' : ''} class="font-semibold text-muted hover:text-ink disabled:opacity-30">↺ Undo (${total} trials)</button>
+              </div>
+              <div class="grid grid-cols-5 p-1 rounded-xl bg-slate-100 text-[11px] font-semibold">
+                ${CUE_LEVELS.map(c => `<button onclick="setCue('${s.id}','${c}')" class="py-1.5 rounded-lg transition ${d.cue === c ? 'bg-white text-ink shadow-card' : 'text-muted hover:text-ink'}">${c}</button>`).join('')}
+              </div>
+            </div>
+
+            <input type="text" value="${esc(d.note)}" oninput="liveData['${s.id}'].note = this.value" placeholder="Quick clinical note for ${esc(s.initials)}..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-line text-xs focus:outline-none focus:ring-2 focus:ring-teal-600/20" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleLiveStudent(id) {
+      const i = liveGroupIds.indexOf(id);
+      if (i > -1) liveGroupIds.splice(i, 1);
+      else if (liveGroupIds.length < 4) liveGroupIds.push(id);
+      else toast('Max 4 students in a live group');
+      syncLiveBuffers();
+      updateNavBadges();
+      renderLiveSession();
+    }
+    function toggleGrabItem(m) { grabChecked[m] = !grabChecked[m]; renderLiveSession(); }
+    function tally(id, k) { liveData[id][k]++; liveData[id].history.push(k); renderLiveSession(); }
+    function undoTally(id) {
+      const last = liveData[id].history.pop();
+      if (last && liveData[id][last] > 0) liveData[id][last]--;
+      renderLiveSession();
+    }
+    function setCue(id, c) { liveData[id].cue = c; renderLiveSession(); }
+    function resetLiveTallies() {
+      liveGroupIds.forEach(id => { liveData[id] = { goalIdx: 0, correct: 0, prompted: 0, incorrect: 0, history: [], cue: 'Ind', note: '' }; });
+      renderLiveSession();
+      toast('Live tallies reset');
+    }
+
+    function finishAndDraftSOAP() {
+      const today = new Date().toISOString().split('T')[0];
+      const peers = liveGroupIds.map(id => state.students.find(s => s.id === id)?.initials).filter(Boolean).join(', ');
+      soapDrafts = liveGroupIds.map(id => {
+        const s = state.students.find(x => x.id === id);
+        if (!s) return null;
+        const d = liveData[id] || { correct: 0, prompted: 0, incorrect: 0, cue: 'Ind', note: '' };
+        const total = d.correct + d.prompted + d.incorrect;
+        const indPct = total ? Math.round((d.correct / total) * 100) : 0;
+        const supPct = total ? Math.round(((d.correct + d.prompted) / total) * 100) : 0;
+        const goal = getGoalText(s.goals?.[0], 'IEP speech/language target');
+        return {
+          id: 'draft-' + s.id + '-' + Date.now(),
+          studentId: s.id,
+          initials: s.initials,
+          date: today,
+          s: `${s.initials} participated in a small-group speech therapy session with peers (${peers}) and demonstrated cooperative engagement.`,
+          o: `Goal: ${goal}. Data: ${indPct}% independent (${d.correct}/${total} trials) and ${supPct}% supported (${d.prompted} prompted, ${d.incorrect} incorrect). Primary cueing level: ${d.cue}.${d.note ? ' Note: ' + d.note : ''}`,
+          a: `${s.initials} showed ${indPct >= 80 ? 'strong accuracy meeting benchmark' : 'steady progress toward target'} with ${d.cue.toLowerCase()} support.`,
+          p: `Continue IEP plan of care and adjust cueing hierarchy next session.`
+        };
+      }).filter(Boolean);
+
+      toast(`Drafted ${soapDrafts.length} SOAP note(s)`);
+      switchTab('soap');
+    }
+
+    // =========================================================================
+    // VIEW 4: SOAP NOTE AUTO-DRAFTING & HISTORY
+    // =========================================================================
+    function renderSoapView() {
+      const draftsEl = document.getElementById('soapDraftsContainer');
+      if (soapDrafts.length === 0) {
+        draftsEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-muted">Complete a Live Session to auto-draft SOAP notes here.</div>`;
+      } else {
+        draftsEl.innerHTML = soapDrafts.map((n, idx) => `
+          <div class="bg-white rounded-2xl border border-line shadow-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold">${esc(n.initials)}</span>
+                <span class="tabular text-xs text-muted">${esc(n.date)}</span>
+              </div>
+              <button onclick="copySingleSoap(${idx})" class="tap-btn px-3 py-1 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold">Copy</button>
+            </div>
+            ${['s','o','a','p'].map(k => `
+              <div class="flex items-start gap-2">
+                <span class="w-5 pt-1.5 text-xs font-bold uppercase text-muted">${k}:</span>
+                <textarea rows="2" oninput="soapDrafts[${idx}].${k} = this.value" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-line text-xs focus:outline-none focus:ring-2 focus:ring-teal-600/20">${esc(n[k])}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `).join('');
+      }
+
+      const sel = document.getElementById('soapHistoryFilter');
+      const cur = sel.value;
+      sel.innerHTML = `<option value="ALL">All Students</option>` + state.students.map(s => `<option value="${s.id}">${esc(s.initials)}</option>`).join('');
+      if (cur) sel.value = cur;
+
+      const hist = state.soapHistory.filter(h => sel.value === 'ALL' || h.studentId === sel.value);
+      const histEl = document.getElementById('soapHistoryContainer');
+      histEl.innerHTML = hist.length === 0
+        ? `<div class="bg-white rounded-2xl border border-line p-6 text-center text-xs text-muted">No saved notes yet.</div>`
+        : hist.map(h => `
+          <div class="bg-white rounded-2xl border border-line shadow-card p-3.5 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-ink">${esc(h.initials)} <span class="tabular font-normal text-muted ml-1">${esc(h.date)}</span></span>
+              <button type="button" data-copy-soap="${esc(h.id)}" class="text-[11px] font-semibold text-teal-700 hover:underline">Copy</button>
+            </div>
+            <p class="text-muted line-clamp-2"><strong class="text-ink">O:</strong> ${esc(h.o)}</p>
+          </div>
+        `).join('');
+    }
+
+    function formatSoap(n) {
+      return `Student: ${n.initials} | Date: ${n.date}\nS: ${n.s}\nO: ${n.o}\nA: ${n.a}\nP: ${n.p}`;
+    }
+    function copySingleSoap(idx) {
+      copyText(formatSoap(soapDrafts[idx]));
+    }
+    function copyAllDraftSOAPs() {
+      if (!soapDrafts.length) return;
+      copyText(soapDrafts.map(formatSoap).join('\n\n---\n\n'));
+    }
+    function saveAllDraftsToHistory() {
+      if (!soapDrafts.length) return;
+      soapDrafts.forEach(d => state.soapHistory.unshift({ ...d, id: 'h-' + Date.now() + '-' + d.studentId }));
+      soapDrafts = [];
+      save();
+      renderSoapView();
+      toast('Saved drafts to history');
+    }
+
+    // =========================================================================
+    // VIEW 5: ACTIVITY & STIMULUS BANK
+    // =========================================================================
+    let actDomainFilter = 'ALL';
+    function renderActivities() {
+      const domains = ['ALL', 'Articulation', 'Language', 'Narrative', 'AAC / Pragmatics'];
+      document.getElementById('activityDomainPills').innerHTML = domains.map(d => {
+        const active = actDomainFilter === d;
+        return `<button onclick="setActDomain('${d}')" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${active ? 'bg-ink text-white' : 'bg-slate-100 text-muted hover:text-ink'}">${d === 'ALL' ? 'All Targets' : d}</button>`;
+      }).join('');
+
+      const lang = document.getElementById('activityLangFilter').value;
+      const list = state.activities.filter(a => {
+        if (actDomainFilter !== 'ALL' && a.domain !== actDomainFilter) return false;
+        if (lang !== 'ALL' && a.language !== lang) return false;
+        if (globalQuery) {
+          const hay = `${a.title} ${a.domain} ${a.description} ${(a.materials || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(globalQuery)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('activitiesGrid').innerHTML = list.map(a => {
+        const queued = queuedActivityIds.includes(a.id);
+        return `
+          <div class="bg-white rounded-2xl border ${queued ? 'border-teal-600' : 'border-line'} shadow-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-ink text-[10px] font-semibold">${esc(a.domain)}</span>
+                <span class="px-2 py-0.5 rounded-full ${langBadgeClass(a.language)} text-[10px] font-semibold">${esc(a.language)}</span>
+              </div>
+              <h3 class="text-sm font-bold text-ink">${esc(a.title)}</h3>
+              <p class="text-xs text-muted leading-relaxed">${esc(a.description)}</p>
+              <div class="flex flex-wrap gap-1 pt-1">
+                ${(a.materials || []).map(m => `<span class="px-2 py-0.5 rounded-md bg-slate-50 border border-line text-[10px] font-medium text-muted">${esc(m)}</span>`).join('')}
+              </div>
+            </div>
+            <button onclick="sendToGrabList('${a.id}')" class="tap-btn w-full py-2 rounded-xl text-xs font-semibold transition ${queued ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-ink hover:bg-teal-700 text-white'}">
+              ${queued ? '✓ Added to Grab List' : 'Send to Grab List →'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+    function setActDomain(d) { actDomainFilter = d; renderActivities(); }
+    function sendToGrabList(id) {
+      if (!queuedActivityIds.includes(id)) queuedActivityIds.push(id);
+      renderActivities();
+      toast('Added to Live Prep');
+    }
+    function openActivityModal() {
+      const m = document.getElementById('activityModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeActivityModal() {
+      const m = document.getElementById('activityModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveCustomActivity() {
+      const title = document.getElementById('actTitleInput').value.trim();
+      if (!title) return;
+      state.activities.unshift({
+        id: 'a-' + Date.now(),
+        title,
+        domain: document.getElementById('actDomainInput').value,
+        language: document.getElementById('actLangInput').value,
+        materials: document.getElementById('actMaterialsInput').value.split(',').map(x => x.trim()).filter(Boolean),
+        description: document.getElementById('actDescInput').value.trim()
+      });
+      save(); closeActivityModal(); renderActivities();
+      toast('Activity saved to bank');
+    }
+
+    // =========================================================================
+    // BACKUP / RESET & HELPERS
+    // =========================================================================
+    function normalizeImportedState(parsed) {
+      const base = structuredClone(DEMO_DATA);
+      const checklists = {};
+      DAYS.forEach(day => {
+        const incomingDay = parsed.checklists?.[day] || {};
+        checklists[day] = {
+          morning: Array.isArray(incomingDay.morning) ? incomingDay.morning : structuredClone(base.checklists[day].morning),
+          transitions: Array.isArray(incomingDay.transitions) ? incomingDay.transitions : structuredClone(base.checklists[day].transitions),
+          endOfDay: Array.isArray(incomingDay.endOfDay) ? incomingDay.endOfDay : structuredClone(base.checklists[day].endOfDay),
+        };
+      });
+
+      return {
+        students: parsed.students.filter(s => s && typeof s === 'object'),
+        scheduleBlocks: Array.isArray(parsed.scheduleBlocks) ? parsed.scheduleBlocks : [],
+        dailyToggles: parsed.dailyToggles && typeof parsed.dailyToggles === 'object' ? parsed.dailyToggles : {},
+        checklists,
+        activities: Array.isArray(parsed.activities) ? parsed.activities : base.activities,
+        soapHistory: Array.isArray(parsed.soapHistory) ? parsed.soapHistory : [],
+      };
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SLP_Clinical_Hub_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Backup exported');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.students)) {
+            toast('Invalid backup: missing students array');
+            return;
+          }
+          state = normalizeImportedState(parsed);
+          liveGroupIds = liveGroupIds.filter(id => state.students.some(s => s.id === id));
+          syncLiveBuffers();
+          save();
+          switchTab(currentTab);
+          toast('Backup imported');
+        } catch {
+          toast('Could not read JSON backup');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() {
+      const confirmed = window.confirm(
+        'Reset all students, schedules, checklists, and SOAP notes back to demo data? Export a JSON backup first if you want to keep your current work.'
+      );
+      if (!confirmed) return;
+
+      state = structuredClone(DEMO_DATA);
+      save();
+      switchTab(currentTab);
+      toast('Demo data restored');
+    }
+
+    async function copyText(str) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(str);
+          toast('SOAP note copied');
+          return;
+        }
+      } catch (_) {
+        // Fall through to execCommand fallback
+      }
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('SOAP note copied');
+      } catch {
+        toast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function toast(msg) {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'bg-ink text-white px-4 py-2.5 rounded-full shadow-elevated text-xs font-semibold transition-opacity duration-300';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2400);
+    }
+
+    function langBadgeClass(lang) {
+      if (lang === 'Bilingual ES/EN') return 'bg-indigo-50 text-indigo-700';
+      if (lang === 'Other + EN') return 'bg-teal-50 text-teal-700';
+      return 'bg-slate-100 text-slate-600';
+    }
+    function fmtTime(t) {
+      if (!t) return '';
+      const [h, m] = t.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const hh = ((h + 11) % 12) + 1;
+      return `${hh}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
